@@ -192,7 +192,7 @@
     </select>
     <select id="ex"><option value="">지금 반 강조: 없음</option></select>
     <button class="btn small" id="movedBtn">1차에서 바뀐 학생만</button>
-    <span class="legend">· 옮기기: 카드를 다른 반 빈 곳에 끌어 놓기 · 맞바꾸기: 다른 반 학생 위에 놓기 · 학생을 누르면 아래에 <b>옮길 수 있는 반과 맞바꿀 학생 추천</b>이 나옵니다 · 카드 위 선 <span style="color:var(--male)">■ 남</span> <span style="color:var(--female)">■ 여</span> · 📝 비고(마우스 올리기) · 📌 고정</span>
+    <span class="legend">· 옮기기: 카드를 다른 반 빈 곳에 끌어 놓기 · 맞바꾸기: 다른 반 학생 위에 놓기 · 학생을 누르면 아래에 <b>옮길 수 있는 반과 맞바꿀 학생 추천</b>(지금 같은 반·같은 성별 학생 중)이 나옵니다 · 카드 위 선 <span style="color:var(--male)">■ 남</span> <span style="color:var(--female)">■ 여</span> · 📝 비고(마우스 올리기) · 📌 고정</span>
   </div>
   <div class="board" id="board"></div>
 </main>
@@ -617,7 +617,7 @@ function suggestions(s) {
     if (c === asg[i]) continue;
     const opts = [];
     members[c].forEach((j) => {
-      if (M.F[j].g !== M.F[i].g || M.F[j].pinned) return;
+      if (M.F[j].g !== M.F[i].g || M.F[j].ex !== M.F[i].ex || M.F[j].pinned) return;   // 지금 같은 반·같은 성별 학생만
       const a2 = asg.slice(); a2[i] = c; a2[j] = asg[i];
       const mi = members[asg[i]].map((k) => (k === i ? j : k)), mj = members[c].map((k) => (k === j ? i : k));
       const delta = M.classCost(mi, a2, asg[i]) + M.classCost(mj, a2, c) - base[asg[i]] - base[c];
@@ -638,14 +638,14 @@ function renderDock() {
   const checks = moveCheck(s);
   const sug = suggestions(s);
   const tag = (d) => (d < -1 ? '<span class="tag good">균형 좋아짐</span>' : d < 300 ? '<span class="tag same">거의 그대로</span>' : '<span class="tag worse">균형 나빠짐</span>');
-  dock.innerHTML = `<div><span class="who">${esc(s['이름'])}</span> (지금 ${s['현재반']}-${s['번호']}, ${clsOf(s)}반 배정) ` +
+  dock.innerHTML = `<div><span class="who">${esc(s['이름'])}</span> (지금 ${s['현재반']}-${s['번호']}, ${clsOf(s)}반 배정) · 추천은 지금 ${esc(s['현재반'])}반 ${esc(s['성별'])}학생끼리 ` +
     (parts.length ? `· 분리 상대: ${parts.map((x) => `<b>${esc(x['이름'])}</b>(${clsOf(x)}반)`).join(', ')}` : '· 분리 상대 없음') +
     ` <button class="btn small" id="dockClose">선택 해제 (Esc)</button></div>` +
     `<div class="sugg">` + checks.filter((ck) => ck.c !== clsOf(s)).map((ck) => {
       const head = ck.clash.length ? `<h4 style="color:var(--badline)">${ck.c}반 ⛔ 분리 상대 있음</h4>` : `<h4 style="color:#157a3c">${ck.c}반 ✅ 옮길 수 있음</h4>`;
       const list = ck.clash.length ? `<div class="legend">${ck.clash.map((x) => esc(x['이름'])).join(', ')}와 같은 반이 됩니다</div>` :
         ((sug[ck.c] || []).length ? sug[ck.c].map((o) => `<div class="opt"><span>${esc(o.t['이름'])}와 맞바꾸기 ${tag(o.delta)}</span><button class="btn small" data-sw="${o.t['ID']}">맞바꾸기</button></div>`).join('')
-          : '<div class="legend">조건에 맞는 같은 성별 학생이 없습니다</div>');
+          : `<div class="legend">이 반에 지금 ${esc(s['현재반'])}반 ${esc(s['성별'])}학생 중 맞바꿀 수 있는 학생이 없습니다</div>`);
       return `<div>${head}${list}</div>`;
     }).join('') + `</div>`;
   $('dockClose').onclick = () => { selected = null; render(); };
