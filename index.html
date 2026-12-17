@@ -10,14 +10,15 @@
     --bg: #eef1f5; --card: #fff; --line: #c9d0da; --ink: #111827; --sub: #374151;
     --male: #1d5fbf; --female: #c2185b; --warn: #fff4cc; --bad: #ffe0e0; --badline: #c62828;
     --sel: #ffcf33; --moved: #6d3fd1; --ex: #fff6a8; --partner: #1d5fbf; --head: #1f3347;
-    --fs: 16px;
+    --fs: 14px;
+    --ex1: #e3efff; --ex2: #e2f6e6; --ex3: #fff6d6; --ex4: #fde6ef; --ex5: #eee6ff;
   }
-  body.big { --fs: 20px; }
+  body.big { --fs: 18px; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: var(--fs); line-height: 1.45; color: var(--ink); background: var(--bg); }
   button, input, select, textarea { font: inherit; }
 
-  header { position: sticky; top: 0; z-index: 20; background: var(--head); color: #fff; padding: 10px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  header { position: sticky; top: 0; z-index: 20; background: var(--head); color: #fff; padding: 7px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   header h1 { font-size: 1.35em; margin: 0 10px 0 0; letter-spacing: -0.5px; }
   header .me { font-size: .9em; opacity: .9; margin-right: auto; }
   header input, header select { padding: 6px 10px; border-radius: 6px; border: 0; font-size: .95em; }
@@ -28,12 +29,12 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; background: #2fbf63; display: inline-block; }
   .dot.busy { background: #f0b429; } .dot.err { background: #e5484d; }
 
-  main { padding: 14px 18px 80px; }
+  main { padding: 8px 12px 60px; }
   h3.sec { font-size: 1.05em; margin: 4px 0 6px; }
 
   .balwrap { overflow-x: auto; margin-bottom: 10px; }
   table.bal { border-collapse: collapse; background: #fff; min-width: 100%; font-size: .95em; }
-  table.bal th, table.bal td { border: 1px solid var(--line); padding: 7px 10px; text-align: center; white-space: nowrap; }
+  table.bal th, table.bal td { border: 1px solid var(--line); padding: 3px 7px; text-align: center; white-space: nowrap; }
   table.bal thead th { background: #dfe5ee; font-weight: 700; }
   table.bal tbody th { background: #f3f5f9; font-size: 1.05em; }
   table.bal td { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -42,31 +43,33 @@
   table.bal td .d { font-size: .85em; color: var(--moved); margin-left: 3px; font-weight: 800; }
   .tablenote { font-size: .85em; color: var(--sub); margin: 4px 0 0; }
 
-  .issues { margin: 0 0 12px; padding: 0; list-style: none; }
-  .issues li { padding: 8px 12px; margin: 4px 0; border-radius: 6px; background: var(--warn); font-weight: 600; }
+  .issues { margin: 0 0 8px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+  .modal .issues { display: block; }
+  .issues li { padding: 4px 10px; margin: 3px 0; border-radius: 6px; background: var(--warn); font-weight: 600; }
   .issues li.err { background: var(--bad); border-left: 6px solid var(--badline); color: #7a0000; }
   .issues li.ok { background: #dcf5e3; color: #11592b; }
 
   .legend { font-size: .9em; color: var(--sub); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; }
   .legend b { color: var(--ink); }
 
-  .board { display: grid; gap: 14px; align-items: start; }
-  .col { background: #dde3eb; border-radius: 10px; padding: 8px; min-height: 240px; border: 3px dashed transparent; }
-  .col.over { border-color: var(--moved); background: #e6ddfb; }
-  .col h2 { font-size: 1.3em; margin: 2px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .board { display: grid; gap: 8px; align-items: start; }
+  .col { background: #f4f6f9; border: 1px solid var(--line); border-radius: 10px; padding: 6px; min-height: 240px; outline: 3px dashed transparent; }
+  .col .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; }
+  .col.over { outline-color: var(--moved); background: #efe9fd; }
+  .col h2 { font-size: 1.25em; margin: 2px 4px 4px; display: flex; justify-content: space-between; align-items: baseline; }
   .col h2 .cnt { font-weight: 700; color: var(--sub); font-size: .7em; }
   .col .here { display: none; width: 100%; margin-bottom: 8px; padding: 10px; background: var(--moved); color: #fff; border: 0; }
   body.selecting .col .here { display: block; }
-  .sex { font-size: .9em; font-weight: 800; color: var(--sub); margin: 10px 4px 4px; }
+  .sex { font-size: .82em; font-weight: 800; color: var(--sub); margin: 6px 2px 3px; grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--male); border-radius: 8px; padding: 8px 10px 8px 12px; margin: 6px 0; cursor: grab; position: relative; user-select: none; }
-  .card.f { border-left-color: var(--female); }
-  .card .top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; padding-right: 22px; }
-  .card .nm { font-weight: 800; font-size: 1.12em; }
-  .card .meta { color: var(--sub); font-size: .88em; font-weight: 600; white-space: nowrap; }
-  .card .bd { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; padding-right: 22px; }
-  .card .memo { font-size: .85em; color: var(--sub); margin-top: 4px; }
-  .b { font-size: .82em; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e5e7eb; color: #111; }
+  .card { background: var(--card); border: 1px solid #d5dbe3; border-top: 4px solid var(--male); border-radius: 7px; padding: 3px 4px 4px; cursor: grab; position: relative; user-select: none; text-align: center; min-height: 52px; }
+  .card.f { border-top-color: var(--female); }
+  .card.x1 { background: var(--ex1); } .card.x2 { background: var(--ex2); } .card.x3 { background: var(--ex3); } .card.x4 { background: var(--ex4); } .card.x5 { background: var(--ex5); }
+  .card .nm { font-weight: 800; font-size: 1.08em; line-height: 1.25; }
+  .card .memoicon { font-size: .8em; }
+  .card .meta { color: var(--sub); font-size: .76em; font-weight: 600; white-space: nowrap; }
+  .card .bd { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; }
+  .b { font-size: .72em; font-weight: 700; padding: 0 5px; border-radius: 999px; background: #e5e7eb; color: #111; line-height: 1.5; }
   .b.sp { background: #6b3fd4; color: #fff; }
   .b.gd { background: #1f8a4c; color: #fff; }
   .b.bd2 { background: #c8323c; color: #fff; }
@@ -75,14 +78,17 @@
   .b.grp { background: #1d5fbf; color: #fff; }
   .b.tr { background: #4b5563; color: #fff; }
   .b.mv { background: var(--moved); color: #fff; }
-  .card.ex { background: var(--ex); }
-  .card.sel { outline: 4px solid var(--sel); outline-offset: 1px; }
-  .card.partner { outline: 4px solid var(--partner); outline-offset: 1px; }
+  body.exsel .card:not(.ex) { opacity: .3; }
+  .card.ex { box-shadow: 0 0 0 2px #333 inset; }
+  .card.sel { outline: 3px solid var(--sel); outline-offset: 1px; z-index: 2; }
+  .card.partner { outline: 3px solid var(--partner); outline-offset: 1px; z-index: 2; }
   .card.conflict { box-shadow: 0 0 0 3px var(--badline); }
-  .card.pinned { cursor: not-allowed; background: #eceff3; }
+  .card.pinned { cursor: not-allowed; filter: grayscale(.6); }
   .card.dim { opacity: .2; }
-  .pin { position: absolute; right: 6px; bottom: 6px; border: 0; background: none; cursor: pointer; font-size: 1.05em; opacity: .3; padding: 0; }
+  .pin { position: absolute; right: 2px; top: 1px; border: 0; background: none; cursor: pointer; font-size: .8em; opacity: 0; padding: 0; }
   .pin.on, .card:hover .pin { opacity: 1; }
+  .exlegend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; font-size: .85em; font-weight: 700; }
+  .exlegend span { padding: 1px 10px; border-radius: 6px; border: 1px solid #cfd6df; }
 
   .drawer { position: fixed; top: 0; right: 0; width: 480px; max-width: 96vw; height: 100vh; background: #fff; box-shadow: -4px 0 14px rgba(0,0,0,.2); z-index: 30; transform: translateX(105%); transition: transform .2s; display: flex; flex-direction: column; }
   .drawer.open { transform: none; }
@@ -128,17 +134,17 @@
   <button class="btn" id="logBtn">변경 이력</button>
   <button class="btn" id="outBtn" title="이름·암호를 다시 입력">나가기</button>
 </header>
-<div class="demobar">🧪 연습 페이지입니다. 가짜 학생 자료이고, 바꾼 내용은 어디에도 저장되지 않습니다 (새로고침하면 처음 상태로 돌아갑니다). 마음껏 옮기고 맞바꿔 보세요.<a href="./">실제 분반 화면으로 가기 →</a></div>
+<div class="demobar">🧪 연습 화면입니다. 실제 학생 자료로 연습하지만 바꾼 내용은 저장되지 않고 다른 선생님께도 보이지 않습니다. '새로 불러오기'나 새로고침을 하면 처음 상태로 돌아갑니다.<a href="./">실제 분반 화면으로 가기 →</a></div>
 <main>
   <h3 class="sec">반별 균형</h3>
   <div class="balwrap"><table class="bal" id="bal"></table></div>
   <p class="tablenote">빨간 칸은 가장 많은 반, 노란 칸은 가장 적은 반입니다. 차이가 기준보다 클 때만 표시합니다. 생활지도·학부모는 상3·중2·하1로 더한 값입니다.</p>
   <ul class="issues" id="issues"></ul>
   <div class="legend">
-    <b>옮기기</b>: 학생 카드를 끌어서 다른 반 빈 곳에 놓기 · <b>맞바꾸기</b>: 다른 반 학생 카드 위에 놓기<br>
-    (클릭으로도 됩니다: 학생을 누른 뒤 다른 반 학생을 누르거나 '여기로 옮기기')
-    · 학생을 누르면 <b>떼어놓을 학생(같은 그룹)</b>이 파란 테두리로 보입니다 · 📌 고정한 학생은 옮길 수 없습니다
+    <b>옮기기</b>: 카드를 다른 반 빈 곳에 끌어 놓기 · <b>맞바꾸기</b>: 다른 반 학생 위에 놓기 (클릭: 학생 → 다른 반 학생, 또는 '여기로 옮기기')
+    · 학생을 누르면 <b>분리할 학생</b>이 파란 테두리 · 카드 위 굵은 선 <span style="color:var(--male)">■ 남</span> <span style="color:var(--female)">■ 여</span> · 📝 비고는 카드에 마우스를 올리면 보임 · 📌 고정
   </div>
+  <div class="exlegend">지금 반 색: <span style="background:var(--ex1)">1반</span><span style="background:var(--ex2)">2반</span><span style="background:var(--ex3)">3반</span><span style="background:var(--ex4)">4반</span><span style="background:var(--ex5)">5반</span></div>
   <div class="board" id="board"></div>
 </main>
 
@@ -171,7 +177,7 @@
     <input id="lPw" type="password" inputmode="numeric">
     <p class="err" id="lErr"></p>
     <button class="btn primary" type="submit">들어가기</button>
-    <a class="practice" href="?demo">🧪 먼저 연습해 보기 (가짜 자료)</a>
+    <a class="practice" id="practiceLink" href="?demo">🧪 연습 화면으로 들어가기 (저장 안 됨)</a>
   </form>
 </div>
 
@@ -180,17 +186,21 @@
 // 학생 자료는 이 파일에 없습니다. 암호가 맞을 때만 아래 서버(학교 구글 계정의 시트)가 자료를 보내 줍니다.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwnN_SOvMgZMPzeZbuzPtwzSdhqdn_GmGU3TaCG6Xs3dFOk98o8Z8RXrZ1kzoh2yveaHw/exec';
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const DEMO = !IS_GAS && (location.protocol === 'file:' || new URLSearchParams(location.search).has('demo'));
+// FAKE: 내 컴퓨터에서 파일로 열 때(개발 확인용 가짜 자료) / PRACTICE: ?demo 로 열면 실제 자료로 연습, 저장 안 됨
+const FAKE = !IS_GAS && location.protocol === 'file:';
+const PRACTICE = new URLSearchParams(location.search).has('demo');
+const DEMO = FAKE || PRACTICE;
 
 let AUTH = null;
-if (DEMO) AUTH = { name: '연습', pw: 'demo' };
+if (FAKE) AUTH = { name: '확인', pw: 'demo' };
 else { try { AUTH = JSON.parse(localStorage.getItem('bunban-auth') || 'null'); } catch (e) { AUTH = null; } }
-function saveAuth(a) { AUTH = a; if (DEMO) return; try { a ? localStorage.setItem('bunban-auth', JSON.stringify(a)) : localStorage.removeItem('bunban-auth'); } catch (e) {} }
+function saveAuth(a) { AUTH = a; if (FAKE) return; try { a ? localStorage.setItem('bunban-auth', JSON.stringify(a)) : localStorage.removeItem('bunban-auth'); } catch (e) {} }
 if (DEMO) document.body.classList.add('demo');
 
 function call(fn, ...args) {
   let p;
-  if (DEMO) p = Demo[fn](AUTH, ...args);
+  if (FAKE) p = Demo[fn](AUTH, ...args);
+  else if (PRACTICE && fn !== 'getState') p = Local[fn](...args);
   else if (IS_GAS) p = new Promise((resolve, reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](AUTH, ...args));
   else p = fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, auth: AUTH, args }) })
     .then((r) => r.json())
@@ -199,6 +209,7 @@ function call(fn, ...args) {
 }
 function showLogin(err) {
   $('login').classList.add('open');
+  if (PRACTICE) { $('login').querySelector('h2').textContent = '2026 교대부초 4학년 분반 · 연습'; $('practiceLink').textContent = '← 실제 분반 화면으로'; $('practiceLink').href = './'; }
   $('lErr').textContent = err || '';
   $('lName').value = (AUTH && AUTH.name) || $('lName').value;
   setTimeout(() => ($('lName').value ? $('lPw') : $('lName')).focus(), 50);
@@ -255,7 +266,7 @@ function issues(students) {
     const g = {};
     l.forEach((s) => groupsOf(s).forEach((n) => (g[n] = g[n] || []).push(s['이름'])));
     Object.entries(g).forEach(([n, names]) => {
-      if (names.length > 1) out.push({ err: true, text: `${i + 1}반: 떼어놓을 학생(그룹${n})이 같은 반에 있습니다 — ${names.join(', ')}` });
+      if (names.length > 1) out.push({ err: true, text: `${i + 1}반: 분리할 학생(분리${n})이 같은 반에 있습니다 — ${names.join(', ')}` });
     });
     const nm = {};
     l.forEach((s) => (nm[givenName(s)] = nm[givenName(s)] || []).push(s['이름']));
@@ -279,8 +290,9 @@ function render() {
   document.body.classList.toggle('selecting', !!selected);
   $('bigBtn').classList.toggle('on', big);
   $('movedBtn').classList.toggle('on', movedOnly);
-  $('title').textContent = S.title;
-  document.title = S.title;
+  const ttl = S.title + (PRACTICE && !String(S.title).includes('연습') ? ' · 연습' : '');
+  $('title').textContent = ttl;
+  document.title = ttl;
   $('me').textContent = S.me ? `${S.me} 님` : '';
   renderBalance($('bal'), S.students, null);
   const iss = issues(S.students);
@@ -317,20 +329,21 @@ function badges(s) {
   if (mark(s['특수반'])) b.push('<span class="b sp">특수</span>');
   if (String(s['협동']).includes('굿')) b.push('<span class="b gd">굿</span>');
   if (String(s['협동']).includes('배드')) b.push('<span class="b bd2">배드</span>');
-  const g = lvl(s['생활지도']); if (g) b.push(`<span class="b g${g}">생활 ${'하중상'[g - 1]}</span>`);
-  const p = lvl(s['학부모']); if (p) b.push(`<span class="b p${p}">학부모 ${'하중상'[p - 1]}</span>`);
-  if (mark(s['학습부진'])) b.push('<span class="b">학습부진</span>');
+  const g = lvl(s['생활지도']); if (g) b.push(`<span class="b g${g}">생활${'하중상'[g - 1]}</span>`);
+  const p = lvl(s['학부모']); if (p) b.push(`<span class="b p${p}">부모${'하중상'[p - 1]}</span>`);
+  if (mark(s['학습부진'])) b.push('<span class="b">부진</span>');
   if (mark(s['다문화'])) b.push('<span class="b">다문화</span>');
   if (mark(s['쌍둥이'])) b.push('<span class="b">쌍둥이</span>');
   if (isTransfer(s)) b.push('<span class="b tr">전출</span>');
-  groupsOf(s).forEach((n) => b.push(`<span class="b grp">떼기 ${n}</span>`));
-  if (Number(s['1차반']) && Number(s['1차반']) !== Number(s['배정반'])) b.push(`<span class="b mv">1차 ${s['1차반']}반에서 옴</span>`);
+  groupsOf(s).forEach((n) => b.push(`<span class="b grp">분리${n}</span>`));
+  if (Number(s['1차반']) && Number(s['1차반']) !== Number(s['배정반'])) b.push(`<span class="b mv">1차${s['1차반']}반</span>`);
   return b.join('');
 }
 
 function renderBoard() {
   const board = $('board');
-  board.style.gridTemplateColumns = `repeat(${K}, minmax(250px, 1fr))`;
+  board.style.gridTemplateColumns = `repeat(${K}, minmax(260px, 1fr))`;
+  document.body.classList.toggle('exsel', !!$('ex').value);
   const cls = byClass(S.students);
   const q = $('q').value.trim();
   const ex = $('ex').value;
@@ -352,14 +365,17 @@ function renderBoard() {
     col.innerHTML = `<h2>${i + 1}반 <span class="cnt">${a.length}명 · 남 ${a.filter((s) => s['성별'] === '남').length} · 여 ${a.filter((s) => s['성별'] === '여').length}</span></h2>` +
       `<button class="btn here">여기로 옮기기</button>`;
     col.querySelector('.here').onclick = (e) => { e.stopPropagation(); if (selected) askMove(selected, i + 1); };
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    col.appendChild(grid);
     const sorted = [...l].sort((x, y) => (x['성별'] === y['성별'] ? String(x['이름']).localeCompare(String(y['이름']), 'ko') : x['성별'] === '남' ? -1 : 1));
     let lastSex = null;
     sorted.forEach((s) => {
-      if (s['성별'] !== lastSex) { lastSex = s['성별']; const d = document.createElement('div'); d.className = 'sex'; d.textContent = lastSex === '남' ? '남학생' : '여학생'; col.appendChild(d); }
+      if (s['성별'] !== lastSex) { lastSex = s['성별']; const d = document.createElement('div'); d.className = 'sex'; d.textContent = lastSex === '남' ? '남학생' : '여학생'; grid.appendChild(d); }
       const c = document.createElement('div');
       const pinned = mark(s['고정']);
       const moved = Number(s['1차반']) && Number(s['1차반']) !== Number(s['배정반']);
-      c.className = 'card' + (s['성별'] === '여' ? ' f' : '') +
+      c.className = 'card x' + s['현재반'] + (s['성별'] === '여' ? ' f' : '') +
         (ex && String(s['현재반']) === ex ? ' ex' : '') +
         (s['ID'] === selected ? ' sel' : '') +
         (selS && s['ID'] !== selected && groupsOf(s).some((n) => selGroups.includes(n)) ? ' partner' : '') +
@@ -370,16 +386,17 @@ function renderBoard() {
       c.dataset.id = s['ID'];
       const top = Number(s['석차']);
       const memo = String(s['비고'] || '').split(',').map((x) => x.trim()).filter((x) => x && !/^그룹\d+$/.test(x)).join(', ');
-      c.title = `총점 ${s['총점']} · 반 안 석차 백분위 ${fmt(top)}`;
-      c.innerHTML = `<div class="top"><span class="nm">${esc(s['이름'])}</span><span class="meta">지금 ${esc(s['현재반'])}반 ${esc(s['번호'])}번 · 상위 ${Math.round(Math.max(0, 100 - top))}%</span></div>` +
-        `<div class="bd">${badges(s)}</div>` + (memo ? `<div class="memo">📝 ${esc(memo)}</div>` : '') +
+      c.title = `${s['이름']} · 지금 ${s['현재반']}반 ${s['번호']}번 · 총점 ${s['총점']} · 반 안 상위 ${Math.round(Math.max(0, 100 - top))}%` + (memo ? `\n📝 ${memo}` : '');
+      c.innerHTML = `<div class="nm">${esc(s['이름'])}${memo ? '<span class="memoicon"> 📝</span>' : ''}</div>` +
+        `<div class="meta">${esc(s['현재반'])}-${esc(s['번호'])} · 상${Math.round(Math.max(0, 100 - top))}%</div>` +
+        `<div class="bd">${badges(s)}</div>` +
         `<button class="pin ${pinned ? 'on' : ''}" title="${pinned ? '고정 풀기' : '고정(합의 완료)'}">📌</button>`;
       c.querySelector('.pin').onclick = (e) => { e.stopPropagation(); togglePin(s); };
       c.onclick = () => onCardClick(s);
       c.ondragstart = (e) => { e.dataTransfer.setData('text/plain', s['ID']); selected = s['ID']; };
       c.ondragover = (e) => e.preventDefault();
       c.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); col.classList.remove('over'); dropOnCard(e.dataTransfer.getData('text/plain'), s); };
-      col.appendChild(c);
+      grid.appendChild(c);
     });
     col.ondragover = (e) => { e.preventDefault(); col.classList.add('over'); };
     col.ondragleave = () => col.classList.remove('over');
@@ -394,7 +411,7 @@ function renderLog() {
       <div class="t">${esc(l.time)} · ${esc(l.who)} · <b>${esc(l.kind)}</b></div>
       <div>${esc(l.text)}</div>
       ${l.reason ? `<div class="t">사유: ${esc(l.reason)}</div>` : ''}
-      ${!l.undone && l.change && l.kind !== '되돌리기' ? `<button class="btn" style="margin-top:6px" onclick="undo(${l.row})">되돌리기</button>` : ''}
+      ${!l.undone && l.change && l.kind !== '되돌리기' ? `<button class="btn" style="margin-top:6px" onclick="undo('${l.row}')">되돌리기</button>` : ''}
     </div>`).join('') : '<p>아직 바꾼 내용이 없습니다.</p>';
 }
 
@@ -472,7 +489,7 @@ async function undo(row) {
   const reason = prompt('되돌리는 사유를 적어주세요.', '협의 결과 원래대로');
   if (reason === null) return;
   busy(true);
-  try { S = await call('revertLog', row, reason); afterLoad(); toast('되돌렸습니다.'); }
+  try { S = await call('revertLog', /^\d+$/.test(String(row)) ? Number(row) : row, reason); afterLoad(); toast('되돌렸습니다.'); }
   catch (e) { toast(msg(e)); } finally { busy(false); }
 }
 
@@ -531,7 +548,31 @@ $('mOk').onclick = confirmChange;
 $('mReason').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) confirmChange(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (pending) closeModal(); else { selected = null; render(); } } });
 
-/* ===================== 미리보기용 가짜 자료 (?demo 로 열 때만) ===================== */
+/* ===================== 연습 화면: 실제 자료를 불러온 뒤 이 브라우저 안에서만 바꿈 ===================== */
+const Local = (() => {
+  let seq = 0;
+  const clone = () => JSON.parse(JSON.stringify(S));
+  const find = (id) => S.students.find((x) => x['ID'] === id);
+  return {
+    getVersion: async () => S.version,
+    applyChange: async (req) => {
+      req.moves.forEach((m) => { const s = find(m.id); if (Number(s['배정반']) !== m.from) throw new Error('이미 옮겨진 학생입니다.'); });
+      req.moves.forEach((m) => (find(m.id)['배정반'] = m.to));
+      S.log.unshift({ row: 'L' + (++seq), time: '연습', who: AUTH.name, kind: req.kind, reason: req.reason, undone: '',
+        text: req.moves.map((m) => `${find(m.id)['이름']} ${m.from}반→${m.to}반`).join(' / '), change: JSON.stringify(req.moves) });
+      return clone();
+    },
+    revertLog: async (row) => {
+      const l = S.log.find((x) => x.row === row);
+      JSON.parse(l.change).forEach((m) => (find(m.id)['배정반'] = m.from));
+      l.undone = '되돌림';
+      return clone();
+    },
+    setPinned: async (id, p) => { find(id)['고정'] = p ? 'O' : ''; return clone(); },
+  };
+})();
+
+/* ===================== 개발 확인용 가짜 자료 (파일로 열 때만) ===================== */
 const Demo = (() => {
   const fam = '김이박최정강조윤장임한오서신권황안송류홍';
   const giv = ['민준', '서연', '도윤', '지우', '하준', '서윤', '시우', '하은', '주원', '지민', '예준', '수아', '건우', '지유', '우진', '채원'];
@@ -557,7 +598,7 @@ const Demo = (() => {
       v++; return state();
     },
     revertLog: async (a, row) => {
-      const l = log.find((x) => x.row === row); JSON.parse(l.change).forEach((m) => (studs.find((x) => x.ID === m.id)['배정반'] = m.from));
+      const l = log.find((x) => String(x.row) === String(row)); JSON.parse(l.change).forEach((m) => (studs.find((x) => x.ID === m.id)['배정반'] = m.from));
       l.undone = '되돌림'; v++; return state();
     },
     setPinned: async (a, id, p) => { studs.find((x) => x.ID === id)['고정'] = p ? 'O' : ''; v++; return state(); },
