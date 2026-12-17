@@ -156,7 +156,6 @@
   <span class="me" id="me"></span>
   <input id="q" placeholder="이름 찾기" size="8">
   <button class="btn" id="bigBtn">큰 글씨</button>
-  <button class="btn" id="shuffleBtn" title="고정 학생은 두고, 나머지를 균형 기준으로 다시 섞은 버전 5개">다시 섞기 (5개 버전)</button>
   <button class="btn" id="printBtn">인쇄</button>
   <button class="btn" id="reloadBtn">새로 불러오기</button>
   <button class="btn" id="logBtn">변경 이력</button>
@@ -980,7 +979,6 @@ $('movedBtn').onclick = () => { movedOnly = !movedOnly; render(); };
 $('reloadBtn').onclick = () => { preview = null; selected = null; load(); };
 $('logBtn').onclick = () => $('drawer').classList.add('open');
 $('closeLog').onclick = () => $('drawer').classList.remove('open');
-$('shuffleBtn').onclick = () => { if (S) shuffle(); };
 $('printBtn').onclick = () => { if (S) printList(); };
 $('pairAdd').onclick = addPair;
 $('pm').onkeydown = (e) => { if (e.key === 'Enter') addPair(); };
