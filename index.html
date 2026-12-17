@@ -39,6 +39,13 @@
   table.bal td { font-variant-numeric: tabular-nums; font-weight: 600; }
   table.bal td.hi { background: var(--bad); color: #8b0000; font-weight: 800; }
   table.bal td.lo { background: var(--warn); color: #6b4e00; font-weight: 800; }
+  table#bal td.pick { cursor: pointer; } table#bal td.pick:hover { outline: 2px solid var(--moved); outline-offset: -2px; }
+  table#bal td.on { outline: 3px solid var(--moved); outline-offset: -3px; }
+  .focus { display: none; background: #efe9fd; border: 2px solid var(--moved); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; font-size: .92em; }
+  .focus.open { display: block; }
+  .focus b { color: var(--moved); }
+  .card.hit { box-shadow: 0 0 0 3px var(--moved); }
+  body.focusing .card:not(.hit) { opacity: .25; }
   table.bal td .d { font-size: .85em; color: var(--moved); margin-left: 3px; font-weight: 800; }
   .tablenote { font-size: .82em; color: var(--sub); margin: 2px 0 6px; }
 
@@ -170,7 +177,8 @@
 <main>
   <h3 class="sec">반별 균형</h3>
   <div class="balwrap"><table class="bal" id="bal"></table></div>
-  <p class="tablenote">빨간 칸은 가장 많은 반, 노란 칸은 가장 적은 반 (차이가 기준보다 클 때만). 생활지도는 상3·중2로 더함 (하는 반영하지 않음). 학부모는 상3·중2·하1.</p>
+  <div class="focus" id="focus"></div>
+  <p class="tablenote">숫자를 누르면 해당 학생이 보드에서 강조되고 명단이 나옵니다 (다시 누르거나 Esc로 해제). 빨간 칸은 가장 많은 반, 노란 칸은 가장 적은 반 (차이가 기준보다 클 때만). 생활지도는 상3·중2로 더함 (하는 반영하지 않음). 학부모는 상3·중2·하1.</p>
   <ul class="issues" id="issues"></ul>
 
   <div class="panel">
@@ -311,6 +319,15 @@ const METRICS = [
   ['tr', '전출', (l) => l.filter(isTransfer).length, 1],
   ['load', '부담합계', (l) => l.reduce((x, s) => x + burden(s), 0), 4, '특수2·배드2·생활지도·학부모·부진1·다문화1'],
 ];
+const PRED = {
+  size: (s) => !isTransfer(s), m: (s) => !isTransfer(s) && s['성별'] === '남', f: (s) => !isTransfer(s) && s['성별'] === '여',
+  top: (s) => !isTransfer(s) && Number(s['석차']) >= 75, low: (s) => !isTransfer(s) && Number(s['석차']) <= 25,
+  sp: (s) => mark(s['특수반']), good: (s) => String(s['협동']).includes('굿'), bad: (s) => String(s['협동']).includes('배드'),
+  gd: (s) => lvlGd(s['생활지도']) > 0, gd3: (s) => lvlGd(s['생활지도']) === 3, gd2: (s) => lvlGd(s['생활지도']) === 2,
+  pa: (s) => lvl(s['학부모']) > 0, slow: (s) => mark(s['학습부진']), multi: (s) => mark(s['다문화']), tr: isTransfer,
+  load: (s) => burden(s) > 0,
+};
+let focus = null;   // { key, c } 균형표에서 누른 칸
 const burden = (s) => (mark(s['특수반']) ? 2 : 0) + (String(s['협동']).includes('배드') ? 2 : 0) + lvlGd(s['생활지도']) + lvl(s['학부모']) + (mark(s['학습부진']) ? 1 : 0) + (mark(s['다문화']) ? 1 : 0);
 
 function byClass(students, assignFn) {
@@ -442,6 +459,7 @@ function render() {
   $('title').textContent = ttl; document.title = ttl;
   $('me').textContent = AUTH ? `${AUTH.name} 님` : '';
   renderBalance($('bal'), S.students, null);
+  renderFocus();
   const iss = issues(S.students);
   $('issues').innerHTML = iss.length
     ? iss.sort((a, b) => b.err - a.err).map((x) => `<li class="${x.err ? 'err' : ''}">${x.err ? '⛔' : '⚠️'} ${esc(x.text)}</li>`).join('')
@@ -465,11 +483,33 @@ function renderBalance(el, students, beforeFn) {
       const cls = max - min > METRICS[k][3] ? (vals[c] === max ? 'hi' : vals[c] === min ? 'lo' : '') : '';
       let d = '';
       if (prev) { const diff = vals[c] - prev[k].vals[c]; if (Math.abs(diff) > 1e-9) d = `<span class="d">${diff > 0 ? '+' : ''}${fmt(diff)}</span>`; }
-      h += `<td class="${cls}">${fmt(vals[c])}${d}</td>`;
+      const key = METRICS[k][0], pick = el.id === 'bal' && PRED[key] && !preview;
+      const on = pick && focus && focus.key === key && focus.c === c + 1;
+      h += `<td class="${cls}${pick ? ' pick' : ''}${on ? ' on' : ''}"${pick ? ` data-k="${key}" data-c="${c + 1}"` : ''}>${fmt(vals[c])}${d}</td>`;
     });
     h += '</tr>';
   }
   el.innerHTML = h + '</tbody>';
+  if (el.id === 'bal') el.querySelectorAll('td.pick').forEach((td) => (td.onclick = () => {
+    const k = td.dataset.k, c = Number(td.dataset.c);
+    focus = focus && focus.key === k && focus.c === c ? null : { key: k, c };
+    selected = null; hotPair = null; render();
+  }));
+}
+function focusIds() {
+  if (!focus || !S) return null;
+  return new Set(S.students.filter((s) => clsOf(s) === focus.c && PRED[focus.key](s)).map((s) => s['ID']));
+}
+function renderFocus() {
+  const box = $('focus'), ids = focusIds();
+  document.body.classList.toggle('focusing', !!ids);
+  if (!ids) { box.classList.remove('open'); box.innerHTML = ''; return; }
+  const m = METRICS.find((x) => x[0] === focus.key);
+  const list = S.students.filter((s) => ids.has(s['ID'])).sort((a, b) => Number(a['현재반']) - Number(b['현재반']) || String(a['이름']).localeCompare(String(b['이름']), 'ko'));
+  box.innerHTML = `<b>${focus.c}반 · ${m[1]} ${list.length}명</b>: ` + (list.length ? list.map((s) => `${esc(s['이름'])}(${esc(s['현재반'])}-${esc(s['번호'])}${focus.key === 'gd' ? ' ' + esc(s['생활지도']) : focus.key === 'pa' ? ' ' + esc(s['학부모']) : ''})`).join(', ') : '없음') +
+    ' <button class="btn small" id="focusOff">해제</button>';
+  $('focusOff').onclick = () => { focus = null; render(); };
+  box.classList.add('open');
 }
 
 function renderPairs() {
@@ -541,6 +581,7 @@ function renderBoard() {
   if (selS) (pm[selS['ID']] || []).forEach((id) => hot.add(id));
   if (hotPair !== null && S.pairs[hotPair]) { hot.add(S.pairs[hotPair].a); hot.add(S.pairs[hotPair].b); }
   const checks = selS ? moveCheck(selS) : null;
+  const fIds = focusIds();
 
   board.innerHTML = '';
   cls.forEach((l, i) => {
@@ -591,7 +632,8 @@ function renderBoard() {
         (ex && String(s['현재반']) === ex ? ' ex' : '') +
         (s['ID'] === selected ? ' sel' : '') + (hot.has(s['ID']) ? ' partner' : '') +
         (conflictIds.has(s['ID']) ? ' conflict' : '') + (pinned ? ' pinned' : '') +
-        ((q && !String(s['이름']).includes(q)) || (movedOnly && !moved) ? ' dim' : '');
+        ((q && !String(s['이름']).includes(q)) || (movedOnly && !moved) ? ' dim' : '') +
+        (fIds && fIds.has(s['ID']) ? ' hit' : '');
       card.draggable = !pinned && !preview;
       card.dataset.id = s['ID'];
       const top = Number(s['석차']);
@@ -682,7 +724,7 @@ function renderLog() {
 /* ============ 조작 ============ */
 const find = (id) => S.students.find((s) => s['ID'] === id);
 function onCardClick(s) {
-  hotPair = null;
+  hotPair = null; focus = null;
   if (!selected || selected === s['ID']) { selected = selected === s['ID'] ? null : s['ID']; render(); return; }
   const a = find(selected);
   if (Number(a['배정반']) === Number(s['배정반'])) { selected = s['ID']; render(); return; }
@@ -1004,7 +1046,7 @@ $('previewBack').onclick = () => { preview = null; render(); showVersions(); };
 $('previewCancel').onclick = () => { preview = null; render(); };
 $('mCancel').onclick = closeModal;
 $('mReason').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) confirmChange(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('modalBg').classList.contains('open')) closeModal(); else { selected = null; hotPair = null; render(); } } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('modalBg').classList.contains('open')) closeModal(); else { selected = null; hotPair = null; focus = null; render(); } } });
 
 load();
 </script>
