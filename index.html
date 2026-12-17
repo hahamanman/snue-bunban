@@ -63,6 +63,10 @@
   .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .9em; }
   .tools select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); }
   .legend { font-size: .82em; color: var(--sub); }
+  .cats { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 8px; font-size: .88em; }
+  .cats label { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; user-select: none; }
+  .cats label.off { background: #eceef1; color: #9aa1ab; text-decoration: line-through; }
+  .cats input { margin: 0; }
 
   .board { display: grid; gap: 8px; align-items: start; }
   .col { background: #f6f7f9; border: 1px solid var(--line); border-radius: 10px; padding: 6px; min-height: 240px; outline: 3px dashed transparent; }
@@ -194,6 +198,7 @@
     <button class="btn small" id="movedBtn">1차에서 바뀐 학생만</button>
     <span class="legend">· 옮기기: 카드를 다른 반 빈 곳에 끌어 놓기 · 맞바꾸기: 다른 반 학생 위에 놓기 · 학생을 누르면 아래에 <b>옮길 수 있는 반과 맞바꿀 학생 추천</b>(지금 같은 반·같은 성별 학생 중)이 나옵니다 · 카드 위 선 <span style="color:var(--male)">■ 남</span> <span style="color:var(--female)">■ 여</span> · 📝 비고(마우스 올리기) · 📌 고정</span>
   </div>
+  <div class="cats" id="cats"></div>
   <div class="board" id="board"></div>
 </main>
 
@@ -442,6 +447,7 @@ function render() {
     ? iss.sort((a, b) => b.err - a.err).map((x) => `<li class="${x.err ? 'err' : ''}">${x.err ? '⛔' : '⚠️'} ${esc(x.text)}</li>`).join('')
     : '<li class="ok">✅ 분리 위반이나 큰 불균형이 없습니다.</li>';
   renderPairs();
+  renderCats();
   renderBoard();
   renderDock();
 }
@@ -484,20 +490,31 @@ function renderPairs() {
   $('stuList').innerHTML = S.students.map((s) => `<option value="${esc(s['이름'])} (${s['현재반']}-${s['번호']})">`).join('');
 }
 
+const CATS = ['특수', '굿', '배드', '생활상', '생활중', '부모상', '부모중', '부모하', '부진', '다문화', '쌍둥이', '전출', '분리', '1차반'];
+let hiddenCats = new Set();
+try { hiddenCats = new Set(JSON.parse(localStorage.getItem('bunban-hide') || '[]')); } catch (e) {}
+function renderCats() {
+  $('cats').innerHTML = '<b>카드에 보일 표시</b> ' + CATS.map((c) => `<label class="${hiddenCats.has(c) ? 'off' : ''}"><input type="checkbox" data-cat="${c}" ${hiddenCats.has(c) ? '' : 'checked'}>${c === '1차반' ? '1차에서 바뀐 반' : c}</label>`).join('') +
+    ' <button class="btn small" id="catAll">모두 켜기</button> <span class="legend">끈 항목은 카드에서만 숨겨지고, 균형표·경고·추천 계산에는 그대로 들어갑니다.</span>';
+  $('cats').querySelectorAll('input').forEach((el) => (el.onchange = () => { el.checked ? hiddenCats.delete(el.dataset.cat) : hiddenCats.add(el.dataset.cat); saveCats(); }));
+  $('catAll').onclick = () => { hiddenCats.clear(); saveCats(); };
+}
+function saveCats() { try { localStorage.setItem('bunban-hide', JSON.stringify([...hiddenCats])); } catch (e) {} renderCats(); renderBoard(); }
 function badges(s, pm) {
   const b = [];
-  if (mark(s['특수반'])) b.push('<span class="b sp">특수</span>');
-  if (String(s['협동']).includes('굿')) b.push('<span class="b gd">굿</span>');
-  if (String(s['협동']).includes('배드')) b.push('<span class="b bd2">배드</span>');
-  const g = lvlGd(s['생활지도']); if (g) b.push(`<span class="b g${g}">생활${g === 3 ? '상' : '중'}</span>`);
-  const p = lvl(s['학부모']); if (p) b.push(`<span class="b p${p}">부모${'하중상'[p - 1]}</span>`);
-  if (mark(s['학습부진'])) b.push('<span class="b">부진</span>');
-  if (mark(s['다문화'])) b.push('<span class="b">다문화</span>');
-  if (mark(s['쌍둥이'])) b.push('<span class="b">쌍둥이</span>');
-  if (isTransfer(s)) b.push('<span class="b tr">전출</span>');
+  const on = (c) => !hiddenCats.has(c);
+  if (on('특수') && mark(s['특수반'])) b.push('<span class="b sp">특수</span>');
+  if (on('굿') && String(s['협동']).includes('굿')) b.push('<span class="b gd">굿</span>');
+  if (on('배드') && String(s['협동']).includes('배드')) b.push('<span class="b bd2">배드</span>');
+  const g = lvlGd(s['생활지도']); if (g && on(g === 3 ? '생활상' : '생활중')) b.push(`<span class="b g${g}">생활${g === 3 ? '상' : '중'}</span>`);
+  const p = lvl(s['학부모']); if (p && on('부모' + '하중상'[p - 1])) b.push(`<span class="b p${p}">부모${'하중상'[p - 1]}</span>`);
+  if (on('부진') && mark(s['학습부진'])) b.push('<span class="b">부진</span>');
+  if (on('다문화') && mark(s['다문화'])) b.push('<span class="b">다문화</span>');
+  if (on('쌍둥이') && mark(s['쌍둥이'])) b.push('<span class="b">쌍둥이</span>');
+  if (on('전출') && isTransfer(s)) b.push('<span class="b tr">전출</span>');
   const parts = pm[s['ID']] || [];
-  if (parts.length) b.push(`<span class="b sep">분리${parts.length > 1 ? ' ' + parts.length : ''}</span>`);
-  if (!preview && Number(s['1차반']) && Number(s['1차반']) !== Number(s['배정반'])) b.push(`<span class="b mv">1차${s['1차반']}반</span>`);
+  if (on('분리') && parts.length) b.push(`<span class="b sep">분리${parts.length > 1 ? ' ' + parts.length : ''}</span>`);
+  if (on('1차반') && !preview && Number(s['1차반']) && Number(s['1차반']) !== Number(s['배정반'])) b.push(`<span class="b mv">1차${s['1차반']}반</span>`);
   return b.join('');
 }
 
