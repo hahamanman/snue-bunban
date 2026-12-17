@@ -109,6 +109,10 @@
   .login input { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-radius: 8px; font-size: 1.05em; }
   .login .err { color: var(--badline); min-height: 1.3em; margin: 10px 0 0; font-weight: 700; }
   .login button { width: 100%; margin-top: 14px; padding: 12px; font-size: 1.05em; }
+  .login .practice { display: block; text-align: center; margin-top: 14px; font-weight: 700; color: var(--moved); }
+  .demobar { background: #fff1a8; border-bottom: 3px solid #e0b400; padding: 10px 18px; font-weight: 700; display: none; }
+  .demobar a { color: var(--moved); margin-left: 8px; }
+  body.demo .demobar { display: block; }
 </style>
 </head>
 <body>
@@ -124,6 +128,7 @@
   <button class="btn" id="logBtn">변경 이력</button>
   <button class="btn" id="outBtn" title="이름·암호를 다시 입력">나가기</button>
 </header>
+<div class="demobar">🧪 연습 페이지입니다. 가짜 학생 자료이고, 바꾼 내용은 어디에도 저장되지 않습니다 (새로고침하면 처음 상태로 돌아갑니다). 마음껏 옮기고 맞바꿔 보세요.<a href="./">실제 분반 화면으로 가기 →</a></div>
 <main>
   <h3 class="sec">반별 균형</h3>
   <div class="balwrap"><table class="bal" id="bal"></table></div>
@@ -166,6 +171,7 @@
     <input id="lPw" type="password" inputmode="numeric">
     <p class="err" id="lErr"></p>
     <button class="btn primary" type="submit">들어가기</button>
+    <a class="practice" href="?demo">🧪 먼저 연습해 보기 (가짜 자료)</a>
   </form>
 </div>
 
@@ -177,8 +183,10 @@ const IS_GAS = typeof google !== 'undefined' && google.script && google.script.r
 const DEMO = !IS_GAS && (location.protocol === 'file:' || new URLSearchParams(location.search).has('demo'));
 
 let AUTH = null;
-try { AUTH = JSON.parse(localStorage.getItem('bunban-auth') || 'null'); } catch (e) { AUTH = null; }
-function saveAuth(a) { AUTH = a; try { a ? localStorage.setItem('bunban-auth', JSON.stringify(a)) : localStorage.removeItem('bunban-auth'); } catch (e) {} }
+if (DEMO) AUTH = { name: '연습', pw: 'demo' };
+else { try { AUTH = JSON.parse(localStorage.getItem('bunban-auth') || 'null'); } catch (e) { AUTH = null; } }
+function saveAuth(a) { AUTH = a; if (DEMO) return; try { a ? localStorage.setItem('bunban-auth', JSON.stringify(a)) : localStorage.removeItem('bunban-auth'); } catch (e) {} }
+if (DEMO) document.body.classList.add('demo');
 
 function call(fn, ...args) {
   let p;
@@ -538,8 +546,8 @@ const Demo = (() => {
       '특수반': seq % 37 === 0 ? 'O' : '', '다문화': '', '쌍둥이': '', '전출': '', '그룹': seq % 23 === 0 ? '1' : seq % 29 === 0 ? '2' : '',
       '협동': r(6) < 0.12 ? '굿' : r(6) > 0.88 ? '배드' : '', '비고': seq % 17 === 0 ? '가짜 메모' : '', '1차반': c, '배정반': c, '고정': '' });
   }
-  const chk = (a) => { if (!a || a.pw !== 'demo') throw new Error('AUTH: 암호가 맞지 않습니다. (미리보기 암호: demo)'); };
-  const state = () => ({ me: '미리보기', version: v, classCount: 4, title: '2026 교대부초 4학년 분반 (미리보기)', note: '', students: JSON.parse(JSON.stringify(studs)), log: JSON.parse(JSON.stringify(log)) });
+  const chk = (a) => { if (!a || a.pw !== 'demo') throw new Error('AUTH: 연습 페이지 암호는 demo 입니다.'); };
+  const state = () => ({ me: '연습', version: v, classCount: 4, title: '2026 교대부초 4학년 분반 · 연습', note: '', students: JSON.parse(JSON.stringify(studs)), log: JSON.parse(JSON.stringify(log)) });
   return {
     getState: async (a) => { chk(a); return state(); },
     getVersion: async (a) => { chk(a); return v; },
